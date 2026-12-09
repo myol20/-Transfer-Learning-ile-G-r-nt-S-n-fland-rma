@@ -1,0 +1,2 @@
+# -Transfer-Learning-ile-G-r-nt-S-n-fland-rma
+görüntü sınıflandırma problemi
