@@ -1,5 +1,43 @@
+| Görsel Dosyası | Gerçek Sınıf | Tahmin Edilen Sınıf | Güven Oranı | Sonuç |
+| :--- | :--- | :--- | :--- | :--- |
+| `test_elma_1.jpg` | `elma` | `elma` | %99,1 | DOĞRU |
+| `test_muz_1.jpg` | `muz` | `muz` | %99,8 | DOĞRU |
+| `test_portakal_1.jpg` | `portakal` | `portakal` | %91,7 | DOĞRU |
+| `test_elma_2.jpg` | `elma` | `elma` | %99,4 | DOĞRU |
+| `test_elma_zor.jpg` | `elma` | `elma` | %74,9 | DOĞRU |
+| `test_portakal_zor.jpg` | `portakal` | `elma` | %62,2 | YANLIŞ |
 
-Bu proje, Transfer Learning yaklaşımı ve MobileNetV2 mimarisi kullanılarak geliştirilmiş bir görüntü sınıflandırma uygulamasıdır. Google Colab üzerinde (T4 GPU ile) yapılandırılmış ve elma, muz ve portakal sınıfları için eğitilmiş ve test edilmiştir.   1. Problemin Tanımı ve AmacıAmaç, farklı meyve türlerine ait 224x224 boyutundaki RGB görüntüleri 3 sınıf (elma, muz, portakal) altında otomatik olarak sınıflandırabilmektir. Bu sayede:Hazır bir derin öğrenme modelinin önceden öğrendiği görsel temsillerin yeni bir sınıflandırma görevine nasıl aktarıldığını göstermek,Sınırlı veriyle eğitim yaparken Data Augmentation ve dondurulmuş taban model (base_model.trainable = False) yaklaşımının etkisini gözlemlemek,Modelin eğitimde hiç görmediği örnekler üzerindeki doğru ve hatalı tahminlerini analiz etmek hedeflenmiştir.2. Veri Seti ve Klasör YapısıProjede 3 sınıflı (elma, muz, portakal) bir görüntü veri seti oluşturulmuş ve kullanılmıştır:Eğitim seti (dataset/train): Her sınıf için 24 görsel (toplam 72 görsel).Doğrulama seti (dataset/val): Her sınıf için 8 görsel (toplam 24 görsel).Bağımsız test seti (test_ornekleri): Eğitim ve doğrulama süreçlerine dahil edilmemiş 6 test görseli (test_elma_1.jpg, test_muz_1.jpg, test_portakal_1.jpg, test_elma_2.jpg, test_elma_zor.jpg, test_portakal_zor.jpg), bunların arasında renk/özellik açısından zorlayıcı örnekler de yer almaktadır.   Klasör dizilimi:Plaintextdataset/
+# Transfer Learning ile Görüntü Sınıflandırma (Meyve Sınıflandırma Uygulaması)
+
+Bu proje, **Transfer Learning** yaklaşımı ve **MobileNetV2** derin öğrenme mimarisi kullanılarak geliştirilmiş bir görüntü sınıflandırma uygulamasıdır. Çalışma Google Colab üzerinde (T4 GPU ile) yapılandırılmış, **elma**, **muz** ve **portakal** olmak üzere **3 farklı sınıf** için eğitilmiş ve eğitimde hiç görmediği örnekler üzerinde test edilmiştir.
+
+---
+
+## 1. Problemin Tanımı ve Ödev Kapsamı
+
+Bu uygulamanın amacı, farklı meyve türlerine ait `224x224` boyutundaki RGB görüntüleri **3 sınıf** (`elma`, `muz`, `portakal`) altında otomatik olarak sınıflandırmaktır.
+
+Çalışma kapsamında şu hedefler gerçekleştirilmiştir:
+* En az 3 sınıf içeren bir görüntü veri seti hazırlamak ve eğitim/doğrulama/test olarak ayrıştırmak,
+* Önceden eğitilmiş hazır bir görüntü modeli (`MobileNetV2`) kullanarak Transfer Learning uygulamak,
+* Modeli eğitmek ve doğruluk/kayıp metrikleri ile eğitim sonucunu görselleştirmek,
+* Modelin daha önce görmediği örnekler üzerinde en az 5 tahmin yapmak ve doğru/yanlış tahminleri incelemek,
+* Elde edilen sonuçları, hata nedenlerini ve geliştirme önerilerini değerlendirmek.
+
+---
+
+## 2. Veri Seti ve Klasör Yapısı
+
+Projede `elma`, `muz` ve `portakal` sınıflarından oluşan 3 sınıflı bir görüntü veri seti kullanılmıştır. Veri seti, modelin eğitim sırasında görmediği bağımsız test görsellerini de içerecek şekilde düzenlenmiştir:
+
+* **Eğitim seti (`dataset/train`):** Her sınıf için 24 görsel (toplam 72 görsel).
+* **Doğrulama seti (`dataset/val`):** Her sınıf için 8 görsel (toplam 24 görsel).
+* **Test seti (`test_ornekleri`):** Eğitim ve doğrulama aşamalarında hiç kullanılmamış 6 görsel (`test_elma_1.jpg`, `test_muz_1.jpg`, `test_portakal_1.jpg`, `test_elma_2.jpg`, `test_elma_zor.jpg`, `test_portakal_zor.jpg`).
+
+Klasör dizilimi:
+
+```text
+dataset/
  ├── train/
  │    ├── elma/
  │    ├── muz/
@@ -14,5 +52,4 @@ test_ornekleri/
  ├── test_portakal_1.jpg
  ├── test_elma_2.jpg
  ├── test_elma_zor.jpg
- └── test_portakal_zor.jpg
-3. Kullanılan Teknolojiler, Kütüphaneler ve Model MimarisiKullanılan Ortam ve KütüphanelerOrtam: Google Colab (T4 GPU)   TensorFlow / Keras: Model oluşturma, tf.keras.utils.image_dataset_from_directory ile veri yükleme, katmanlar ve MobileNetV2 uygulamasıNumPy: Dizi işlemleri ve tahmin indekslerinin (np.argmax) belirlenmesiMatplotlib: Eğitim ve doğrulama doğruluk/kayıp grafiklerinin çizilmesiPillow (PIL): Görsel oluşturma, boyutlandırma, gürültü/bulanıklık uygulama ve kaydetmeModel Mimarisi ve Transfer Learning AkışıGirdi Katmanı: (224, 224, 3) boyutunda RGB görüntüler.Veri Artırma (Data Augmentation): Aşırı öğrenmeyi (overfitting) azaltmak ve veri çeşitliliğini artırmak için yatay çevirme (RandomFlip("horizontal")), döndürme (RandomRotation(0.1)) ve yakınlaştırma (RandomZoom(0.1)) uygulanır.Ön İşleme (preprocess_input): Görüntü pikselleri MobileNetV2 beklentisine uygun ölçeklendirilir.Hazır Taban Model (MobileNetV2): weights="imagenet" ve include_top=False parametreleriyle yüklenir; base_model.trainable = False yapılarak önceden öğrenilmiş ağırlıklar dondurulur.Sınıflandırma Başlığı: GlobalAveragePooling2D ile öznitelik haritası özetlenir, Dropout(0.2) ile düzenlileştirme yapılır ve Dense(num_classes, activation="softmax") katmanı ile sınıf olasılıkları üretilir.Derleme ve Eğitim: Adam optimize edici (learning_rate=1e-3), categorical_crossentropy kayıp fonksiyonu ve accuracy metriği ile BATCH_SIZE = 16 ve EPOCHS = 12 olarak eğitilmiştir.Neden MobileNetV2 Tercih Edildi?Hafif ve parametre sayısı açısından verimli bir mimari olması sayesinde Colab ortamında hızlı eğitim imkânı sunar.ImageNet üzerinde öğrenilmiş genel kenar, doku ve şekil özelliklerini aktararak sınırlı örnek sayısında bile güçlü bir başlangıç sağlar.4. Eğitim Sonuçları ve Tahmin PerformansıEğitim ve Doğrulama Sonuçları12 epoch sonunda model şu sonuçlara ulaşmıştır:Son Eğitim Doğruluğu: %98,61Son Doğrulama Doğruluğu: %95,83Eğitim ve doğrulama doğruluk eğrileri yükselirken kayıp (loss) eğrileri düzenli şekilde azalmıştır.Görülmemiş Test Örnekleri Üzerindeki TahminlerModel, daha önce görmediği 6 test görselinin 5'ini doğru (%83,3 test başarısı) tahmin etmiştir:   Görsel DosyasıGerçek SınıfTahmin Edilen SınıfGüven OranıSonuçtest_elma_1.jpgelmaelma%99,1DOĞRU   test_muz_1.jpgmuzmuz%99,8DOĞRU   test_portakal_1.jpgportakalportakal%91,7DOĞRU   test_elma_2.jpgelmaelma%99,4DOĞRU   test_elma_zor.jpgelmaelma%74,9DOĞRU   test_portakal_zor.jpgportakalelma%62,2YANLIŞ   5. Hata Analizi ve Geliştirme ÖnerileriHata AnaliziModel yalnızca test_portakal_zor.jpg örneğinde hata yaparak gerçekte portakal olan görüntüyü %62,2 güvenle elma olarak sınıflandırmıştır. Bu durum, zor örnekte renk tonunun kırmızımsı/koyu tarafa kayması ve sınırlı veri çeşitliliği nedeniyle kırmızı ve turuncu meyve görünümlerinin model tarafından kısmen birbirine karıştırılmasından kaynaklanmaktadır.   Geliştirme ÖnerileriGerçek ortamlardan çekilmiş, farklı ışık, açı ve arka planlara sahip daha büyük ve çeşitli bir veri seti kullanmak,İlk aşama eğitimin ardından MobileNetV2 taban modelinin en üst katmanlarının bir kısmını açıp düşük öğrenme hızıyla fine-tuning (ince ayar) uygulamak,Karmaşıklık matrisi (confusion matrix) ve sınıf bazlı kesinlik/duyarlılık (precision/recall) metriklerini ekleyerek hata analizini genişletmek. 
+ └── test_portakal_zor.jpg****
