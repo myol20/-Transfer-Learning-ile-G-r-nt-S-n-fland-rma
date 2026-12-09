@@ -53,3 +53,13 @@ test_ornekleri/
  ├── test_elma_2.jpg
  ├── test_elma_zor.jpg
  └── test_portakal_zor.jpg****
+
+| Değerlendirme Başlığı | Açıklama |
+| :--- | :--- |
+| **Seçilen Problem** | `elma`, `muz` ve `portakal` sınıflarından oluşan 3 sınıflı meyve görüntü sınıflandırma problemi. |
+| **Kullanılan Veri Seti** | `train` (sınıf başı 24), `val` (sınıf başı 8) ve hiç görülmemiş `test_ornekleri` (6 görsel) klasörlerinden oluşan 3 sınıflı veri seti. |
+| **Hazır Model** | ImageNet ağırlıklı `MobileNetV2` (`include_top=False`, dondurulmuş taban) ve üzerine `GlobalAveragePooling2D`, `Dropout(0.2)` ile `softmax` katmanı. |
+| **Model Tercih Nedeni** | Hafif mimarisi, Colab'da hızlı eğitilmesi ve az veriyle transfer learning yaparken etkili özellik çıkarımı sunması. |
+| **Başarı Sonucu** | 12 epoch sonunda `%98,61` eğitim ve `%95,83` doğrulama doğruluğu; test setinde `5/6` (`%83,3`) doğru tahmin. |
+| **Hata Yapılan Örnek** | Yalnızca `test_portakal_zor.jpg` örneğinde (`%62,2` güvenle `elma` tahmini); kırmızıya kayan renk tonu ve sınırlı veri çeşitliliği nedeniyle. |
+| **Geliştirme Önerileri** | Daha büyük ve gerçek fotoğraflı veri seti, üst katmanlarda `fine-tuning` ve `confusion matrix` ile detaylı hata analizi. |
